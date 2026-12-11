@@ -21,17 +21,6 @@ include { softwareVersionsToYAML  } from 'plugin/nf-core-utils'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    GENOME PARAMETER VALUES
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-// A genome param given on the command line or in a config wins over the --genome entry
-def genomeParam(String name, String attribute = name) {
-    return params[name] ?: getGenomeAttribute(attribute)
-}
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
@@ -135,10 +124,10 @@ workflow {
     ENSEMBLVEP_DOWNLOAD(
         channel.of(
             [
-                [id: "${genomeParam('vep_cache_version')}_${genomeParam('vep_genome')}"],
-                genomeParam('vep_genome'),
-                genomeParam('vep_species'),
-                genomeParam('vep_cache_version'),
+                [id: "${params.vep_cache_version}_${params.vep_genome}"],
+                params.vep_genome,
+                params.vep_species,
+                params.vep_cache_version,
             ]
         ),
         params.preflight_check,
