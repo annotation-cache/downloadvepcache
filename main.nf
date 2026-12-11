@@ -57,7 +57,7 @@ params {
     vep_species: String?
 
     // VEP cache version.
-    vep_cache_version: Float?
+    vep_cache_version: Integer?
 
     // Git commit id for Annotation Cache config.
     custom_ac_config_version: String = 'main'
