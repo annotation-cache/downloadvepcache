@@ -109,6 +109,9 @@ params {
 workflow {
 
     main:
+    def vep_cache_version = params.vep_cache_version ?: getGenomeAttribute('vep_cache_version')
+    def vep_genome        = params.vep_genome        ?: getGenomeAttribute('vep_genome')
+    def vep_species       = params.vep_species       ?: getGenomeAttribute('vep_species')
     // SUBWORKFLOW: Run initialisation tasks
     PIPELINE_INITIALISATION(
         params.version,
@@ -124,10 +127,10 @@ workflow {
     ENSEMBLVEP_DOWNLOAD(
         channel.of(
             [
-                [id: "${params.vep_cache_version}_${params.vep_genome}"],
-                params.vep_genome,
-                params.vep_species,
-                params.vep_cache_version,
+                [id: "${vep_cache_version}_${vep_genome}"],
+                vep_genome,
+                vep_species,
+                vep_cache_version,
             ]
         ),
         params.preflight_check,
