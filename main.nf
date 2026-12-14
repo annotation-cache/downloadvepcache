@@ -27,14 +27,19 @@ include { softwareVersionsToYAML  } from 'plugin/nf-core-utils'
 
 params {
 
+    // Params without a default here take it from nextflow.config, which reads them before this block runs
+
+    // ---- output options ----
+
     // The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.
     outdir: String?
 
-    // Email address for completion summary.
-    email: String?
+    // ---- Download options ----
 
     // Check that the expected cache file is listed in Ensembl's CHECKSUMS before downloading.
     preflight_check: Boolean = true
+
+    // ---- Reference genome options ----
 
     // Name of genomes reference.
     genome: String?
@@ -48,17 +53,21 @@ params {
     // VEP cache version.
     vep_cache_version: Integer?
 
+    // ---- Annotation Cache config genome option ----
+
     // Git commit id for Annotation Cache config.
-    custom_ac_config_version: String = 'main'
+    custom_ac_config_version: String
 
     // Base directory for Annotation Cache config.
-    custom_ac_config_base: String = 'https://raw.githubusercontent.com/annotation-cache/configs/main'
+    custom_ac_config_base: String
+
+    // ---- Institutional config options ----
 
     // Git commit id for Institutional configs.
-    custom_config_version: String = 'master'
+    custom_config_version: String
 
     // Base directory for Institutional configs.
-    custom_config_base: String = 'https://raw.githubusercontent.com/nf-core/configs/master'
+    custom_config_base: String
 
     // Institutional config name.
     config_profile_name: String?
@@ -72,11 +81,16 @@ params {
     // Institutional config URL link.
     config_profile_url: String?
 
+    // ---- Generic options ----
+
     // Display version and exit.
     version: Boolean = false
 
     // Method used to save pipeline results to output directory.
-    publish_dir_mode: String = 'copy'
+    publish_dir_mode: String
+
+    // Email address for completion summary.
+    email: String?
 
     // Email address for completion summary, only when pipeline fails.
     email_on_fail: String?
@@ -85,7 +99,7 @@ params {
     plaintext_email: Boolean = false
 
     // Do not use coloured log outputs.
-    monochrome_logs: Boolean = false
+    monochrome_logs: Boolean
 
     // Boolean whether to validate parameters against the schema at runtime
     validate_params: Boolean = true
@@ -94,6 +108,7 @@ params {
     trace_report_suffix: String
 
     // Display the help message.
+    // Untyped: --help also takes a param name, e.g. --help genome
     help = false
 
     // Display the full detailed help message.
@@ -101,6 +116,8 @@ params {
 
     // Display hidden parameters in the help message (only works when --help or --help_full are provided).
     show_hidden: Boolean = false
+
+    // ---- Set in config, not in the schema ----
 
     // Genome references, keyed by --genome, set in config
     genomes: Map = [:]
