@@ -11,12 +11,21 @@ and this project uses the same versioning scheme as [Ensembl VEP](https://www.en
 - [#35](https://github.com/annotation-cache/downloadvepcache/pull/35) - Switched to a simplified contributing workflow with PRs directly to `main` (no `dev` branch)
 - [#36](https://github.com/annotation-cache/downloadvepcache/pull/36) - Template update for nf-core/tools version 4.2.1
 - [#37](https://github.com/annotation-cache/downloadvepcache/pull/37) - Declare pipeline params in a typed params block
+- [#38](https://github.com/annotation-cache/downloadvepcache/pull/38) - Update `nf-core-utils` to 0.8.0
+- [#38](https://github.com/annotation-cache/downloadvepcache/pull/38) - Read `params` only in `main.nf`
+
+### Fixed
+
+- [#38](https://github.com/annotation-cache/downloadvepcache/pull/38) - Fix `--help` crash
+- [#38](https://github.com/annotation-cache/downloadvepcache/pull/38) - Fix `--email` and `--email_on_fail` never sending
+- [#38](https://github.com/annotation-cache/downloadvepcache/pull/38) - Fix citations link in the startup message
 
 ### Removed
 
 - [#35](https://github.com/annotation-cache/downloadvepcache/pull/35) - Removed `.github/workflows/branch.yml` (no longer needed with direct-to-main workflow)
 - [#35](https://github.com/annotation-cache/downloadvepcache/pull/35) - Removed `utils_nfcore_pipeline` tests (not applicable for this pipeline)
 - [#35](https://github.com/annotation-cache/downloadvepcache/pull/35) - Removed conda and singularity from nf-test CI
+- [#38](https://github.com/annotation-cache/downloadvepcache/pull/38) - Remove unused MultiQC citation functions
 
 ## [116](https://github.com/annotation-cache/downloadvepcache/releases/tag/116) - Pourpre Pantalon
 

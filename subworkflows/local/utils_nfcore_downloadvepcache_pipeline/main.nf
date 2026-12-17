@@ -9,6 +9,7 @@
 */
 
 include { checkCondaChannels   } from 'plugin/nf-core-utils'
+include { checkConfigProvided  } from 'plugin/nf-core-utils'
 include { checkProfileProvided } from 'plugin/nf-core-utils'
 include { completionEmail      } from 'plugin/nf-core-utils'
 include { completionSummary    } from 'plugin/nf-core-utils'
@@ -30,9 +31,12 @@ workflow PIPELINE_INITIALISATION {
     take:
     version // boolean: Display version and exit
     validate_params // boolean: Boolean whether to validate parameters against the schema at runtime
+    monochrome_logs // boolean: Disable ANSI colour codes in log output
     nextflow_cli_args //   array: List of positional nextflow CLI args
+    pipeline_params //     map: All pipeline parameters, saved to a JSON file
     outdir //  string: The output directory where the results will be saved
-    _input //  string: Path to input samplesheet
+    genome //  string: Name of the genome, a key of genomes
+    genomes //     map: Genome attributes, from the annotation-cache configs
     help // boolean: Display help message and exit
     help_full // boolean: Show the full help message
     show_hidden // boolean: Show hidden parameters in the help message
@@ -46,7 +50,7 @@ workflow PIPELINE_INITIALISATION {
 
     // Dump pipeline parameters to a JSON file
     if (outdir) {
-        dumpParametersToJSON(outdir, params)
+        dumpParametersToJSON(outdir, pipeline_params)
     }
 
     // When running with Conda, warn if channels have not been set-up appropriately
@@ -65,7 +69,7 @@ workflow PIPELINE_INITIALISATION {
     https://doi.org/10.1038/s41587-020-0439-x
 
 * Software dependencies
-    https://github.com/nf-core/rnavar/blob/master/CITATIONS.md
+    https://github.com/annotation-cache/downloadvepcache/blob/main/CITATIONS.md
 """
     command = "nextflow run ${workflow.manifest.name} -profile <docker/singularity/.../institute> --genome <GENOME> --outdir <OUTDIR>"
 
@@ -83,13 +87,15 @@ workflow PIPELINE_INITIALISATION {
         log.info(
             paramsHelp(
                 help_options,
-                params.help instanceof String ? params.help : "",
+                help instanceof String && help != "true" ? help : "",
             )
         )
         exit(0)
     }
 
-    checkProfileProvided(nextflow_cli_args)
+    // Check config provided to the pipeline
+    checkConfigProvided()
+    checkProfileProvided(nextflow_cli_args, monochrome_logs)
 
     //
     // Print parameter summary to stdout. This will display the parameters
@@ -119,7 +125,7 @@ workflow PIPELINE_INITIALISATION {
     //
     // Custom validation for pipeline parameters
     //
-    validateInputParameters()
+    genomeExistsError(genome, genomes)
 }
 
 /*
@@ -151,6 +157,7 @@ workflow PIPELINE_COMPLETION {
                 plaintext_email,
                 outdir,
                 monochrome_logs,
+                [],
             )
         }
 
@@ -168,74 +175,11 @@ workflow PIPELINE_COMPLETION {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 //
-// Check and validate pipeline parameters
-//
-def validateInputParameters() {
-    genomeExistsError()
-}
-
-//
 // Exit pipeline if incorrect --genome key provided
 //
-def genomeExistsError() {
-    if (params.genomes && params.genome && !params.genomes.containsKey(params.genome)) {
-        def error_string = "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" + "  Genome '${params.genome}' not found in any config files provided to the pipeline.\n" + "  Currently, the available genome keys are:\n" + "  ${params.genomes.keySet().join(", ")}\n" + "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+def genomeExistsError(genome, genomes) {
+    if (genomes && genome && !genomes.containsKey(genome)) {
+        def error_string = "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" + "  Genome '${genome}' not found in any config files provided to the pipeline.\n" + "  Currently, the available genome keys are:\n" + "  ${genomes.keySet().join(", ")}\n" + "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
         error(error_string)
     }
-}
-
-//
-// Generate methods description for MultiQC
-//
-def toolCitationText() {
-    def citation_text = [
-        "Tools used in the workflow included:",
-        "EnsemblVEP (McLaren 2016),",
-    ].join(' ').trim()
-
-    return citation_text
-}
-
-def toolBibliographyText() {
-    def reference_text = ["<li>McLaren, W., Gil, L., Hunt, SE., Riat, HS., Ritchie, GR., Thormann, A., Flicek, P., & Cunningham, F. The Ensembl Variant Effect Predictor. Genome Biology Jun 6;17(1):122. (2016) doi: 10.1186/s13059-016-0974-4"].join(' ').trim()
-
-    return reference_text
-}
-
-def methodsDescriptionText(mqc_methods_yaml) {
-    // Convert  to a named map so can be used as with familiar NXF ${workflow} variable syntax in the MultiQC YML file
-    def meta = [:]
-    meta.workflow = workflow.toMap()
-    meta["manifest_map"] = workflow.manifest.toMap()
-
-    // Pipeline DOI
-    if (meta.manifest_map.doi) {
-        // Using a loop to handle multiple DOIs
-        // Removing `https://doi.org/` to handle pipelines using DOIs vs DOI resolvers
-        // Removing ` ` since the manifest.doi is a string and not a proper list
-        def temp_doi_ref = ""
-        def manifest_doi = meta.manifest_map.doi.tokenize(",")
-        manifest_doi.each { doi_ref ->
-            temp_doi_ref += "(doi: <a href=\'https://doi.org/${doi_ref.replace("https://doi.org/", "").replace(" ", "")}\'>${doi_ref.replace("https://doi.org/", "").replace(" ", "")}</a>), "
-        }
-        meta["doi_text"] = temp_doi_ref.substring(0, temp_doi_ref.length() - 2)
-    }
-    else {
-        meta["doi_text"] = ""
-    }
-    meta["nodoi_text"] = meta.manifest_map.doi ? "" : "<li>If available, make sure to update the text to include the Zenodo DOI of version of the pipeline used. </li>"
-
-    // Tool references
-    meta["tool_citations"] = ""
-    meta["tool_bibliography"] = ""
-
-    meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
-    meta["tool_bibliography"] = toolBibliographyText()
-
-    def methods_text = mqc_methods_yaml.text
-
-    def engine = new groovy.text.SimpleTemplateEngine()
-    def description_html = engine.createTemplate(methods_text).make(meta)
-
-    return description_html.toString()
 }

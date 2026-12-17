@@ -116,11 +116,6 @@ params {
 
     // Display hidden parameters in the help message (only works when --help or --help_full are provided).
     show_hidden: Boolean = false
-
-    // ---- Set in config, not in the schema ----
-
-    // Genome references, keyed by --genome, set in config
-    genomes: Map = [:]
 }
 
 workflow {
@@ -133,7 +128,9 @@ workflow {
     PIPELINE_INITIALISATION(
         params.version,
         params.validate_params,
+        params.monochrome_logs,
         args,
+        params,
         params.outdir,
         params.genome,
         params.help,
