@@ -1,29 +1,40 @@
 name: utils_nfcore_downloadvepcache_pipeline
 description: |
-  Subworkflow with functionality specific to the annotation-cache/downloadvepcache pipeline.
-  Includes pipeline initialization with parameter validation and help text, and pipeline completion notifications.
+  Subworkflows specific to the annotation-cache/downloadvepcache pipeline.
+  PIPELINE_INITIALISATION prints the help and version, and validates the parameters.
+  PIPELINE_COMPLETION sends the completion email and prints the summary.
 keywords:
-  - pipeline
-  - initialization
   - completion
+  - initialisation
   - parameters
+  - pipeline
   - validation
+components: []
 input:
   - version:
       type: boolean
       description: Display version and exit
   - validate_params:
       type: boolean
-      description: Boolean whether to validate parameters against the schema at runtime
+      description: Validate parameters against the schema at runtime
+  - monochrome_logs:
+      type: boolean
+      description: Disable ANSI colour codes in log output
   - nextflow_cli_args:
       type: array
       description: List of positional nextflow CLI args
+  - pipeline_params:
+      type: map
+      description: All pipeline parameters, saved to a JSON file
   - outdir:
       type: string
       description: The output directory where the results will be saved
-  - input:
+  - genome:
       type: string
-      description: Path to input samplesheet
+      description: Name of the genome, a key of genomes
+  - genomes:
+      type: map
+      description: Genome attributes, from the annotation-cache configs
   - help:
       type: boolean
       description: Display help message and exit
@@ -42,13 +53,6 @@ input:
   - plaintext_email:
       type: boolean
       description: Send plain-text email instead of HTML
-  - monochrome_logs:
-      type: boolean
-      description: Disable ANSI colour codes in log output
-output:
-  - versions:
-      type: file
-      description: File containing software versions
-      pattern: "versions.yml"
+output: []
 authors:
-  - "@annotation-cache"
+  - "@maxulysse"
