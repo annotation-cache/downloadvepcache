@@ -51,7 +51,7 @@ params {
     vep_species: String?
 
     // VEP cache version.
-    vep_cache_version: Integer?
+    vep_cache_version: String?
 
     // ---- Annotation Cache config genome option ----
 
