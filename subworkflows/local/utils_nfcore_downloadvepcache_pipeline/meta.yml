@@ -31,10 +31,7 @@ input:
       description: The output directory where the results will be saved
   - genome:
       type: string
-      description: Name of the genome, a key of genomes
-  - genomes:
-      type: map
-      description: Genome attributes, from the annotation-cache configs
+      description: Name of the genome, from the annotation-cache configs
   - help:
       type: boolean
       description: Display help message and exit
