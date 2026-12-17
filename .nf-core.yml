@@ -1,8 +1,5 @@
 lint:
   actions_awsfulltest: false
-  files_unchanged:
-    - .github/PULL_REQUEST_TEMPLATE.md
-    - .gitignore
   files_exist:
     - .github/ISSUE_TEMPLATE/config.yml
     - .github/workflows/awsfulltest.yml
@@ -17,13 +14,16 @@ lint:
     - conf/test_full.config
     - docs/images/nf-core-downloadvepcache_logo_dark.png
     - docs/images/nf-core-downloadvepcache_logo_light.png
+  files_unchanged:
+    - .github/PULL_REQUEST_TEMPLATE.md
+    - .gitignore
   modules_config: false
   multiqc_config: false
   nextflow_config: false
+  nf_test_content: false
   schema_lint: false
   schema_params: false
-  nf_test_content: false
-nf_core_version: 4.2.1
+nf_core_version: 4.2.2
 repository_type: pipeline
 template:
   author: Maxime U Garcia

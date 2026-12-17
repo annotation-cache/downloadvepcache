@@ -14,6 +14,7 @@ and this project uses the same versioning scheme as [Ensembl VEP](https://www.en
 - [#38](https://github.com/annotation-cache/downloadvepcache/pull/38) - Update `nf-core-utils` to 0.8.0
 - [#38](https://github.com/annotation-cache/downloadvepcache/pull/38) - Read `params` only in `main.nf`
 - [#39](https://github.com/annotation-cache/downloadvepcache/pull/39) - `vep_cache_version` is a string: quote it in params files
+- [#40](https://github.com/annotation-cache/downloadvepcache/pull/40) - Template update for nf-core/tools version 4.2.2
 
 ### Fixed
 
